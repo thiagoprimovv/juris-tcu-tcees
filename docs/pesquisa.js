@@ -65,6 +65,13 @@ function cartao(item) {
     const grupo = node("div",null,"fonte");
     grupo.append(node("span",[r.tribunal_publicador, r.serie, r.edicao && "nº " + r.edicao,
       r.ano, r.pagina_inicio && "p. " + r.pagina_inicio].filter(Boolean).join(" · ")));
+    const datas = [[r.data_publicacao_boletim,"Publicação do boletim"],
+      [!r.data_publicacao_boletim && r.data_cabecalho,"Referência pelo cabeçalho"],
+      [r.data_publicacao_decisao,"Publicação da decisão"], [r.data_julgamento,"Julgamento"]];
+    for (const [dia,rotulo] of datas) if (dia) grupo.append(node("span",rotulo+" em "+dia.split("-").reverse().join("/")));
+    if (!r.data_referencia) grupo.append(node("span","Sem data de referência"));
+    if (r.data_primeira_coleta) grupo.append(node("span","Primeira observação em "+new Date(r.data_primeira_coleta).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})));
+    (r.urls_complementares || []).forEach((url,i)=>fonte(grupo,url,"Fonte complementar "+(i+1)));
     fonte(grupo, r.url_boletim, "Boletim");
     (r.urls_decisao || []).forEach((url,i,lista)=>fonte(grupo,url,lista.length === 1 ? "Decisão" : "Referência " + (i+1)));
     card.append(grupo);
@@ -91,9 +98,9 @@ async function buscar(args) {
     $("situacao").textContent = "";
     $("resultados").hidden = false;
     $("titulo").textContent = cards.length ? "Resultados" : "Nenhum resultado";
-    const resumo = ["“" + args.consulta + "”", args.tribunal, args.ano_inicio].filter(Boolean).join(" · ");
+    const resumo = [args.consulta && "“" + args.consulta + "”", args.tribunal, args.ano_inicio, args.publicador, args.edicao && "Edição "+args.edicao, "Acervo"].filter(Boolean).join(" · ");
     $("criterio").textContent = resumo + (cards.length
-      ? " · " + fmt.format(res.total_resultados) + " " + (res.total_resultados===1?"registro encontrado":"registros encontrados") + " por relevância. Confira os links oficiais."
+      ? " · " + fmt.format(res.total_resultados) + " " + (res.total_resultados===1?"registro encontrado":"registros encontrados") + ". Confira os links oficiais."
       : " · Tente um termo mais curto ou amplie os filtros.");
     $("pagina").textContent = "Página " + args.pagina + " de " + Math.max(1,Math.ceil(res.total_resultados / args.limite));
     $("pagina").parentElement.hidden = !res.mais_resultados && args.pagina === 1;
@@ -112,13 +119,25 @@ async function buscar(args) {
     form.removeAttribute("aria-busy");
   }
 }
+function sincronizarDatas() {
+  const semData = $("tipoData").value.startsWith("sem_");
+  $("inicio").disabled = $("fim").disabled = semData;
+  $("inicio").max = $("fim").value;
+  $("fim").min = $("inicio").value;
+}
+for (const k of ["tipoData","inicio","fim"]) $(k).addEventListener("change",sincronizarDatas);
 form.addEventListener("submit", e => {
   e.preventDefault();
   const consulta = termo.value.trim();
-  if (!consulta) { termo.value=""; termo.reportValidity(); return; }
+
   const args = {consulta, limite:5, pagina:1, agrupar:false};
   if (tribunal.value) args.tribunal = tribunal.value;
   if (ano.value) args.ano_inicio = args.ano_fim = Number(ano.value);
+  if ($("publicador").value) args.publicador = $("publicador").value;
+  if ($("edicao").value) args.edicao = Number($("edicao").value);
+  const tipo = $("tipoData").value;
+  if (tipo.startsWith("sem_")) args[tipo] = true;
+  else for (const k of ["inicio","fim"]) if ($(k).value) args["data_"+tipo+"_"+k] = $(k).value;
   buscar(args);
 });
 submit.disabled = false;
@@ -129,7 +148,7 @@ exemplos.forEach(btn => btn.addEventListener("click",()=>{
 $("anterior").onclick = ()=>buscar({...atual, pagina:atual.pagina - 1});
 $("proxima").onclick = ()=>buscar({...atual, pagina:atual.pagina + 1});
 $("limpar").onclick = ()=>{
-  form.reset(); atual=null; $("itens").replaceChildren(); $("resultados").hidden=true;
+  form.reset(); sincronizarDatas(); atual=null; $("itens").replaceChildren(); $("resultados").hidden=true;
   $("situacao").textContent=""; termo.focus(); $("pesquisa").scrollIntoView();
 };
 let voltar;

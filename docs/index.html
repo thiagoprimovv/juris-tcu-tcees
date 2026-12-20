@@ -24,10 +24,20 @@
 <p class="lead">Encontre decisões do Tribunal de Contas da União e do Tribunal de Contas do Estado do Espírito Santo por assunto ou número de acórdão.</p>
 <form id="busca" role="search">
 <div class="entrada"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-<input type="search" id="termo" placeholder="Assunto ou número do acórdão" aria-label="Assunto ou número do acórdão" maxlength="500" autocomplete="off" required></div>
+<input type="search" id="termo" placeholder="Assunto ou número do acórdão" aria-label="Assunto ou número do acórdão" maxlength="500" autocomplete="off"></div>
 <select id="tribunal" aria-label="Tribunal da decisão"><option value="">Todos os tribunais</option><option>TCU</option><option>TCE-ES</option><option>STF</option><option>STJ</option></select>
 <select id="ano" aria-label="Ano do boletim"><option value="">Todos os anos</option></select>
 <button class="principal" type="submit" disabled>Pesquisar</button>
+<details class="filtros">
+<summary>Filtrar por edição, publicador e data</summary>
+<div class="grade">
+<label>Publicador<select id="publicador"><option value="">Todos</option><option>TCE-ES</option><option>TCU</option></select></label>
+<label>Edição<input id="edicao" type="number" min="1" max="99999" placeholder="Ex. 140"></label>
+<label>Usar data de<select id="tipoData"><option value="referencia">Referência</option><option value="publicacao">Publicação oficial</option><option value="coleta">Primeira coleta</option><option value="sem_referencia">Sem referência</option><option value="sem_publicacao">Sem publicação oficial</option></select></label>
+<label>De<input id="inicio" type="date"></label><label>Até<input id="fim" type="date"></label>
+</div>
+<p>Referência usa a publicação oficial do boletim ou, quando ausente, a data do cabeçalho. A primeira coleta indica a observação mais antiga comprovada na base.</p>
+</details>
 </form>
 <noscript>Ative o JavaScript para pesquisar aqui ou copie o endereço MCP abaixo para usar no seu assistente.</noscript>
 <div class="exemplos"><span>Experimente</span>

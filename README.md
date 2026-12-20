@@ -37,7 +37,35 @@ Ao abrir o endereço MCP em um navegador, você verá o guia de conexão. O serv
 | `listar_publicacoes` | Boletins e links por tribunal publicador, até 50 por página |
 | `listar_temas` | Identificadores de temas e contagens da classificação automática |
 | `buscar_jurisprudencia` | Busca híbrida, textual ou semântica, até 20 resultados por página |
-| `obter_entendimento` | Texto extraído, páginas e referências de um resultado pelo identificador |
+| `obter_entendimento` | Texto e fontes pelo ID. Use `compacto=true` para receber enunciado e metadados sem o corpo integral |
+| `consultar_novidades` | Eventos de incorporação, alteração e retificação, com cursor e filtros |
+| `consultar_status_atualizacao` | Última execução e sucesso, contagens, erros resumidos, próxima previsão e últimas edições |
+| `consultar_pendencias` | Itens sem data, referência, ano, identificação, link direto ou ausentes na última coleta rejeitada |
+| `comparar_atualizacoes` | Diferenças entre gerações ou intervalo de datas e lista das dez gerações mais recentes |
+
+## Datas e pesquisa
+
+O campo legado `data_publicacao` mantém somente a publicação oficial do boletim. O alias `data_publicacao_boletim` vale nulo quando desconhecido. `data_referencia` usa essa publicação ou a `data_cabecalho`, que pode ser o fim de um período. Veja `origem_data_referencia`. A data de criação do arquivo PDF não determina o ano da edição. `data_publicacao_decisao` e `data_julgamento` pertencem à deliberação.
+
+Use `data_publicacao_inicio/fim`, `data_referencia_inicio/fim` ou `data_coleta_inicio/fim` em AAAA-MM-DD. Os parâmetros de início e fim são independentes e inclusivos. Use `sem_referencia=true` ou `sem_publicacao=true` para os casos desconhecidos. `edicao`, `serie` e `publicador` podem ser combinados. Exemplo para um informativo específico, sem agrupar teses iguais, em `buscar_jurisprudencia`.
+
+```json
+{"publicador":"TCE-ES","edicao":140,"agrupar":false,"data_referencia_inicio":"2026-12-01"}
+```
+
+A busca textual percorre o texto completo. A busca semântica usa janelas sobrepostas no título e enunciado. Para restringir a uma frase use `expressao_exata`. Confira os fatos antes de concluir que há divergência, distinção ou superação. Links de outros boletins e normas ficam em `urls_complementares`.
+
+## Atualizações sem repetição
+
+O marco inicial incorpora o acervo já conhecido. Para itens históricos, `data_primeira_coleta` é a observação mais antiga comprovada pelos índices preservados. Consulte `origem_primeira_coleta`. Alterações relevantes modificam `data_ultima_atualizacao` e `hash_conteudo`. O cursor cresce um por evento. O serviço é de leitura e cada cliente guarda seu próprio cursor.
+
+1. Verifique `consultar_status_atualizacao`. Se houver erro ou atraso, registre a ocorrência e não avance o cursor. A previsão pode indicar o início da janela diária.
+2. Chame `consultar_novidades` com `apos_cursor` igual ao último cursor salvo, inicialmente 0, e `ate_cursor` igual ao cursor atual. Mantenha os limites fixos em todas as páginas. Datas opcionais selecionam o dia da incorporação em Brasília. Há filtros de série, tribunal, publicador, tema, menção à lei e tipo (`novo`, `atualizado`, `retificado`).
+3. Leia até `mais_resultados=false`. Consulte os IDs com `obter_entendimento` e `compacto=true`. A referência retornada é a versão corrente. Consulte `comparar_atualizacoes` com `geracao_inicial` e `geracao_final` para conferir o período. A primeira é exclusiva e a última inclusiva.
+4. Salve o cursor superior somente depois da entrega confirmada. Se falhar, repita o intervalo. Identifique um evento pelo cursor e o ID. Para acompanhar o acervo inteiro, evite filtros que escondam novidades.
+
+Uma coleta que perde itens é rejeitada. Consulte `consultar_pendencias` com `motivo="ausente"` quando o estado indicar perda. A ausência não comprova revogação. O catálogo de pendências também aceita `sem_ano`, `sem_data_publicacao`, `sem_referencia`, `sem_link_decisao`, `sem_deliberacao`, `sem_data_julgamento`, `sem_publicacao_decisao`, `conferir_links` e `fonte_complementar`.
+
 
 A cobertura se limita às decisões selecionadas nos boletins. Um tribunal pode publicar uma decisão de outro órgão. O filtro `tribunal` identifica o julgador e `publicador` identifica a origem do boletim. O ano se refere ao boletim. Uma data de cabeçalho pode diferir da data de julgamento ou publicação. Confira o inteiro teor nas fontes oficiais.
 
@@ -45,7 +73,7 @@ Use apenas termos públicos nas consultas. Evite dados pessoais, senhas e docume
 
 ## Testar o serviço
 
-Use Python 3.13 em um ambiente virtual. Os testes locais utilizam dados fictícios. O teste de integração consulta as cinco ferramentas pelo endereço público, sem credenciais.
+Use Python 3.13 em um ambiente virtual. Os testes locais utilizam dados fictícios. O teste de integração consulta as nove ferramentas pelo endereço público, sem credenciais.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -65,6 +93,6 @@ Para hospedar outra instância, configure uma API HTTPS compatível e defina as 
 | `SOURCE_API` | Endereço HTTPS da API de origem |
 | `SOURCE_TOKEN_FILE` | Caminho de arquivo de credencial de leitura, protegido e fora do repositório |
 
-A origem deve aceitar `GET /cobertura`, `GET /temas`, `GET /publicacoes`, `GET /entendimentos/{id}` e `POST /buscar`. Os campos usados por operação estão em `servidor.py`. Para desenvolvimento local, inicie com `python -m uvicorn servidor:app --host 127.0.0.1 --port 8091 --no-access-log`. Em produção, use um proxy HTTPS com limites de volume, concorrência e tamanho das requisições.
+A origem deve aceitar `GET /cobertura`, `GET /temas`, `GET /publicacoes`, `GET /entendimentos/{id}`, `GET /status`, `POST /buscar`, `POST /novidades`, `POST /pendencias` e `POST /comparar`. Os campos usados por operação estão em `servidor.py`. Para desenvolvimento local, inicie com `python -m uvicorn servidor:app --host 127.0.0.1 --port 8091 --no-access-log`. Em produção, use um proxy HTTPS com limites de volume, concorrência e tamanho das requisições.
 
 O GitHub Pages publica a pasta `docs` da branch `main`. Para hospedar o site em outro domínio, ajuste a origem `PAGINA` do servidor, o endereço no guia e no HTML e a diretiva `connect-src` da página. Mantenha as credenciais exclusivamente no servidor.

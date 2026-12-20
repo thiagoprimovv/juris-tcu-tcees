@@ -9,7 +9,7 @@ import servidor as s
 class Dados(unittest.IsolatedAsyncioTestCase):
     async def test_ferramentas(self):
         ts = await s.mcp.list_tools()
-        self.assertEqual({t.name for t in ts}, {"consultar_cobertura", "listar_temas", "listar_publicacoes", "obter_entendimento", "buscar_jurisprudencia"})
+        self.assertEqual({t.name for t in ts}, {"consultar_cobertura", "listar_temas", "listar_publicacoes", "obter_entendimento", "buscar_jurisprudencia", "consultar_novidades", "consultar_status_atualizacao", "consultar_pendencias", "comparar_atualizacoes"})
         self.assertTrue(all(t.annotations.readOnlyHint and not t.annotations.destructiveHint for t in ts))
 
     async def test_detalhe(self):
@@ -86,7 +86,7 @@ class Transporte(unittest.IsolatedAsyncioTestCase):
                 if headers:
                     self.assertEqual(r.headers["access-control-allow-origin"],s.PAGINA)
                 tools = r.json()["result"]["tools"]
-                self.assertEqual(len(tools),5)
+                self.assertEqual(len(tools),9)
                 self.assertTrue(all(t.get("outputSchema") for t in tools))
 
 

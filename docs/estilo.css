@@ -104,3 +104,12 @@ footer .topo{align-items:flex-start;flex-direction:column}
 code{font-size:.9rem}
 .paginas{gap:15px}
 }
+
+.filtros{grid-column:1 / -1;text-align:left;color:var(--ink);background:#f0f6f4;padding:10px 15px;border-radius:6px;min-width:0}
+.filtros summary{font-size:.94rem;font-weight:600;letter-spacing:0;color:#135651}
+.filtros p{color:#335954;font-size:.88rem;line-height:1.45;margin:10px 0 0}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(143px,1fr));gap:12px;margin-top:12px}
+.grade label{font-size:.87rem;min-width:0;font-weight:600;color:#174440}
+.grade input,.grade select{display:block;margin-top:4px;width:100%;min-width:0;border:1px solid #adcac2;font-size:.87rem;border-radius:6px;padding:0 8px;font-weight:400}
+.grade input:disabled{opacity:.55}
+@media(max-width:560px){.filtros{padding:10px}.grade{grid-template-columns:1fr 1fr}.grade label:nth-child(3){grid-column:1 / -1}}

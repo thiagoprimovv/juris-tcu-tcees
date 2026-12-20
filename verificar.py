@@ -19,10 +19,10 @@ async def verificar(url=PUBLICO, especial=False):
             print("MCP", inicio.serverInfo.name, inicio.protocolVersion)
             ferramentas = (await cliente.list_tools()).tools
             assert {t.name for t in ferramentas} == {
-                "consultar_cobertura", "listar_temas", "listar_publicacoes", "obter_entendimento", "buscar_jurisprudencia"
+                "consultar_cobertura", "listar_temas", "listar_publicacoes", "obter_entendimento", "buscar_jurisprudencia", "consultar_novidades", "consultar_status_atualizacao", "consultar_pendencias", "comparar_atualizacoes"
             }
             assert all(t.annotations.readOnlyHint and not t.annotations.destructiveHint for t in ferramentas)
-            print("Cinco ferramentas de leitura")
+            print("Nove ferramentas de leitura")
 
             async def chamar(nome, **argumentos):
                 r = await cliente.call_tool(nome, arguments=argumentos)
@@ -45,6 +45,30 @@ async def verificar(url=PUBLICO, especial=False):
                 assert detalhe["texto"] and detalhe["id"] == item["id"]
                 assert not ({"arquivo_pdf","arquivo_fonte","chave_tese"} & detalhe.keys())
                 print(tribunal, item["id"], ref["deliberacao"], len(ref["urls_decisao"]), "links")
+            from datetime import datetime, timedelta, timezone
+            status=await chamar("consultar_status_atualizacao")
+            assert status["estado"]=="ok" and status["geracao"]==c["geracao"]
+            print("Estado",status["estado"],"cursor",status["cursor"])
+            for org,n in (("TCE-ES",140),("TCU",613)):
+                d=await chamar("listar_publicacoes",publicador=org,edicao=n)
+                assert d["publicacoes"][0]["edicao"]==n
+                print(org,n,d["publicacoes"][0]["entendimentos"])
+            for f in ({},{"data_referencia_inicio":"2020-01-01"},{"data_publicacao_inicio":"2020-01-01"},{"sem_referencia":True},{"sem_publicacao":True},{"data_coleta_inicio":"2020-01-01"}):
+                d=await chamar("buscar_jurisprudencia",publicador="TCE-ES",agrupar=False,limite=1,**f)
+                print(f or "TCE-ES",d["total_resultados"])
+            fim=datetime.now(timezone(timedelta(hours=-3))).date()
+            for n in (7,30):
+                d=await chamar("consultar_novidades",data_inicio=(fim-timedelta(days=n-1)).isoformat(),data_fim=fim.isoformat())
+                print("Eventos",n,d["contagem"])
+            d=await chamar("comparar_atualizacoes",limite=1)
+            assert "versoes" in d
+            print("Comparação",d["total"])
+            p=await chamar("consultar_pendencias",motivo="sem_ano",limite=1)
+            print("Sem ano",p["total"])
+            x=await chamar("obter_entendimento",id="TCEES-140-1",compacto=True)
+            assert "texto" not in x and x["enunciado"] and x["data_publicacao_decisao"]=="2026-11-09"
+            assert x["data_referencia"]=="2026-12-17" and not x.get("data_publicacao_boletim")
+            print("Modo compacto e separação de datas confirmados")
             if especial:
                 for ed in (537,538,539,540):
                     codigo=f"TCU-PDF-Informativo de Licitações e Contratos-{ed}-1"
