@@ -1,0 +1,61 @@
+"""Teste de integração sem credenciais. Executar com python verificar.py."""
+import argparse
+import asyncio
+from urllib.request import Request, urlopen
+
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
+PUBLICO = "https://y2ctrp.easypanel.host/juris-tcu-tcees/mcp"
+
+
+async def verificar(url=PUBLICO, especial=False):
+    with urlopen(Request(url,headers={"Accept":"text/html"}),timeout=12) as r:
+        assert r.status == 200 and PUBLICO.encode() in r.read()
+        print("Guia disponível")
+    async with streamable_http_client(url) as (ler, escrever, _):
+        async with ClientSession(ler, escrever) as cliente:
+            inicio = await cliente.initialize()
+            print("MCP", inicio.serverInfo.name, inicio.protocolVersion)
+            ferramentas = (await cliente.list_tools()).tools
+            assert {t.name for t in ferramentas} == {
+                "consultar_cobertura", "listar_temas", "listar_publicacoes", "obter_entendimento", "buscar_jurisprudencia"
+            }
+            assert all(t.annotations.readOnlyHint and not t.annotations.destructiveHint for t in ferramentas)
+            print("Cinco ferramentas de leitura")
+
+            async def chamar(nome, **argumentos):
+                r = await cliente.call_tool(nome, arguments=argumentos)
+                if r.isError or r.structuredContent is None:
+                    raise RuntimeError("Falha na ferramenta " + nome)
+                return r.structuredContent
+
+            c = await chamar("consultar_cobertura")
+            assert c["registros"] == sum(s["registros"] for s in c["series"]) > 0
+            print("Cobertura", c["registros"], c["atualizado_em"])
+            assert (await chamar("listar_temas"))["temas"]
+            assert (await chamar("listar_publicacoes",limite=1))["publicacoes"]
+            print("Temas e publicações disponíveis")
+            for tribunal in ("TCU","TCE-ES"):
+                resultado = await chamar("buscar_jurisprudencia", consulta="qualificação técnica", tribunal=tribunal, limite=1)
+                item = resultado["resultados"][0]
+                ref = item["referencias"][0]
+                assert ref["tribunal_decisao"] == tribunal and ref["url_boletim"]
+                detalhe = await chamar("obter_entendimento",id=item["id"])
+                assert detalhe["texto"] and detalhe["id"] == item["id"]
+                assert not ({"arquivo_pdf","arquivo_fonte","chave_tese"} & detalhe.keys())
+                print(tribunal, item["id"], ref["deliberacao"], len(ref["urls_decisao"]), "links")
+            if especial:
+                for ed in (537,538,539,540):
+                    codigo=f"TCU-PDF-Informativo de Licitações e Contratos-{ed}-1"
+                    resp=await chamar("obter_entendimento",id=codigo)
+                    assert resp["id"] == codigo and resp["texto"]
+                print("Quatro identificadores com acentos confirmados")
+
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--url",default=PUBLICO)
+    parser.add_argument("--especial",action="store_true")
+    args=parser.parse_args()
+    asyncio.run(verificar(args.url,args.especial))

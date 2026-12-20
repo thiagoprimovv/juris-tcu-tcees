@@ -1,0 +1,106 @@
+:root{--ink:#132e31;--fundo:#faf9f4;--mar:#104846;--palha:#f2ce90;--link:#05615a;--linha:#cbd6cf;--sub:#496262}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--ink);font:17px/1.55 system-ui,-apple-system,sans-serif}
+.wrap{width:min(1120px,90%);margin-inline:auto}
+[hidden]{display:none!important}
+.skip{position:fixed;left:16px;top:-100px;background:white;padding:10px;z-index:1}
+.skip:focus{top:10px}
+a{color:var(--link);text-underline-offset:.22em}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select,summary{cursor:pointer}
+button{border:0;background:none;padding:0}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #d28b31;outline-offset:3px}
+.nav,.topo,nav,.brand,.entrada,.exemplos,.paginas,#copiar,.selo{display:flex;align-items:center}
+.nav,.topo{justify-content:space-between;gap:16px}
+.nav{min-height:82px}
+.brand{color:var(--ink);font:700 22px Georgia,serif;text-decoration:none;letter-spacing:-.025em;gap:9px}
+.brand i{color:#a07438;font-weight:400}
+.brand img{margin-right:6px}
+nav{gap:30px;font-size:.92rem;font-weight:600}
+nav a{text-decoration:none;color:inherit}
+nav a:hover,button:hover:not(:disabled):not(.principal):not(#copiar){text-decoration:underline;text-underline-offset:.22em}
+.intro{position:relative;background:linear-gradient(110deg,#0a3436,#13514e);color:#fffef8;padding:64px 0 49px;overflow:hidden}
+.intro:after{content:"";position:absolute;width:850px;height:620px;right:-335px;top:-208px;border-radius:50%;transform:rotate(-34deg);pointer-events:none;background:repeating-radial-gradient(ellipse at center,transparent 0 9px,#ebd4a629 9.4px 10px,transparent 10.6px 15px);mask-image:linear-gradient(50deg,transparent 15%,black 70%)}
+.intro .wrap{position:relative;z-index:1}
+.selo,.rotulo{letter-spacing:.145em;font-size:.76rem;color:var(--palha);font-weight:700;text-transform:uppercase;gap:14px}
+.selo i{width:30px;height:1px;background:currentColor}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2.7rem,5.3vw,4.9rem);line-height:1.06;margin:19px 0}
+.lead{font-size:clamp(1.04rem,1.55vw,1.24rem);max-width:700px;margin:0 0 32px;color:#e0eee9}
+form{display:grid;grid-template-columns:minmax(260px,1fr) auto auto auto;background:white;padding:8px;border-radius:10px;gap:12px;align-items:center;box-shadow:0 7px 24px #092a3044;color:var(--ink)}
+.entrada{gap:12px;padding-left:14px;color:#567672}
+.entrada svg{flex:none}
+input,select{border:0;background:#fff;color:var(--ink);height:46px}
+input{width:100%;font-size:1.06rem}
+input::placeholder{color:#526866}
+select{padding:0 14px;border-left:1px solid var(--linha);font-size:.92rem}
+.principal{border-radius:7px;background:#f1ce90;padding:14px 30px;font-weight:700;color:#113739}
+.principal:hover{background:#ffdda5}
+.exemplos{flex-wrap:wrap;gap:10px 19px;margin:20px 0 14px;font-size:.92rem}
+.exemplos span{color:var(--palha);font-weight:600}
+.exemplos button{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a9c9bf}
+.privacidade{color:#c2dad5;font-size:.83rem;margin:0}
+#situacao:empty{margin:0}
+#situacao:not(:empty){padding:15px 20px;background:#ecf2ec;border-left:3px solid var(--link)}
+#conectar,#acervo,#resultados{padding:54px 0;border-bottom:1px solid var(--linha)}
+.rotulo{color:var(--link);margin-bottom:15px}
+.dupla{display:grid;grid-template-columns:1fr 1.13fr;gap:5%;align-items:start}
+h2{font-size:clamp(2rem,3.1vw,2.7rem);line-height:1.12;margin:0}
+.dupla p,#acervo p,.nota{color:var(--sub);max-width:78ch}
+.painel{background:#e7efe8;padding:22px 26px;border-radius:12px;min-width:0}
+.painel strong{font-size:1rem}
+#copiar{background:var(--mar);color:white;font-weight:600;font-size:.9rem;border-radius:6px;padding:9px 15px;gap:6px}
+#copiar:hover{background:#03635c}
+code{display:block;user-select:all;font:1rem/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin:16px 0;border-bottom:1px solid #c3d6cb;padding-bottom:16px}
+small,.nota{font-size:.9rem;color:#415954}
+details{margin-top:13px}
+summary{color:var(--link);font-weight:650;padding:9px 0}
+li{max-width:85ch;margin-bottom:8px}
+#series{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:28px 0 18px}
+.serie{padding:15px 0;border-top:2px solid #b88c44}
+.serie b{display:block;color:var(--link);font:2.1rem/1.3 Georgia,serif}
+.serie span{font-size:.97rem}
+#limpar,.paginas button{color:var(--link);font-weight:600;font-size:.95rem}
+#titulo:focus{outline:none}
+article{padding:24px 0;border-top:1px solid var(--linha)}
+h3{font-size:clamp(1.3rem,2vw,1.72rem);line-height:1.25;margin:5px 0 10px;letter-spacing:-.01em}
+article p{margin:9px 0;max-width:90ch;overflow-wrap:anywhere}
+article .fonte{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;font-size:.92rem;color:var(--sub)}
+article a{font-weight:600;white-space:nowrap}
+.tag{color:var(--link);font-weight:700;letter-spacing:.06em;font-size:.82rem}
+.paginas{justify-content:center;gap:25px;font-size:.9rem;margin-top:12px}
+footer{font-size:.9rem;color:var(--sub);padding:26px 0 45px}
+@media(max-width:950px){
+form{grid-template-columns:1fr 1fr auto;gap:5px}
+.entrada{grid-column:1/-1;border-bottom:1px solid var(--linha);padding-bottom:4px}
+select:first-of-type{border:0}
+.dupla{grid-template-columns:1fr;gap:10px}
+.painel{width:100%}
+#series{gap:12px}
+}
+@media(max-width:660px){
+.nav{padding:16px 0;flex-wrap:wrap;gap:14px}
+nav{gap:20px;font-size:.88rem}
+.brand{font-size:20px}
+.brand img{width:32px;height:32px}
+.intro{padding:38px 0 32px}
+.intro:after{opacity:.45}
+h1{font-size:clamp(2.12rem,9vw,3rem);overflow-wrap:anywhere}
+.selo,.rotulo{font-size:.68rem;letter-spacing:.12em}
+form{grid-template-columns:1.15fr 1fr;gap:3px}
+.entrada{padding-left:5px;gap:7px}
+.entrada input{font-size:1rem}
+select{font-size:.86rem;padding:0 3px}
+.principal{grid-column:1/-1;padding:12px}
+.exemplos{gap:8px 16px;font-size:.86rem}
+.exemplos span{width:100%}
+#conectar,#acervo,#resultados{padding:36px 0}
+#series{grid-template-columns:1fr;gap:5px}
+.serie{display:flex;gap:20px;align-items:center}
+.serie b{min-width:82px;font-size:1.8rem}
+footer .topo{align-items:flex-start;flex-direction:column}
+.painel{padding:16px}
+code{font-size:.9rem}
+.paginas{gap:15px}
+}

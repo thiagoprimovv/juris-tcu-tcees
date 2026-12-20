@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Consulte boletins de jurisprudência do TCU e do TCE-ES desde 2021. Busque por assunto ou acórdão e conecte seu assistente ao MCP público.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://y2ctrp.easypanel.host; base-uri 'none'; form-action 'none'">
+<title>Jurisprudência TCU e TCE-ES · Consulta pública</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="livro.svg" type="image/svg+xml">
+<script src="pesquisa.js" defer></script>
+</head>
+<body>
+<a href="#pesquisa" class="skip">Ir à pesquisa</a>
+<header><div class="wrap nav">
+<a href="./" class="brand"><img src="livro.svg" width="38" height="38" alt="">TCU <i>/</i> TCE-ES</a>
+<nav aria-label="Principal"><a href="#pesquisa">Pesquisar</a><a href="#conectar">Conectar à IA</a><a href="#acervo">Acervo</a></nav>
+</div></header>
+<main>
+<section class="intro" id="pesquisa"><div class="wrap">
+<div class="selo">Consulta pública <i></i> Desde 2021</div>
+<h1>Boletins de jurisprudência</h1>
+<p class="lead">Encontre decisões do Tribunal de Contas da União e do Tribunal de Contas do Estado do Espírito Santo por assunto ou número de acórdão.</p>
+<form id="busca" role="search">
+<div class="entrada"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" id="termo" placeholder="Assunto ou número do acórdão" aria-label="Assunto ou número do acórdão" maxlength="500" autocomplete="off" required></div>
+<select id="tribunal" aria-label="Tribunal da decisão"><option value="">Todos os tribunais</option><option>TCU</option><option>TCE-ES</option><option>STF</option><option>STJ</option></select>
+<select id="ano" aria-label="Ano do boletim"><option value="">Todos os anos</option></select>
+<button class="principal" type="submit" disabled>Pesquisar</button>
+</form>
+<noscript>Ative o JavaScript para pesquisar aqui ou copie o endereço MCP abaixo para usar no seu assistente.</noscript>
+<div class="exemplos"><span>Experimente</span>
+<button type="button">Qualificação técnica</button><button type="button">Contratação direta</button><button type="button">2595/2021</button></div>
+<p class="privacidade">Use apenas termos públicos. Evite dados pessoais e informações internas.</p>
+</div></section>
+<div class="wrap" id="retorno">
+<p id="situacao" role="status" aria-live="polite"></p>
+<section id="resultados" aria-label="Resultados da pesquisa" hidden>
+<div class="topo"><h2 id="titulo" tabindex="-1">Resultados</h2><button id="limpar">Limpar pesquisa</button></div>
+<p class="nota" id="criterio"></p>
+<div id="itens"></div>
+<div class="paginas"><button id="anterior">← Anterior</button><span id="pagina"></span><button id="proxima">Próxima →</button></div>
+</section></div>
+<div class="wrap">
+<section id="conectar">
+<div class="rotulo">Integração com assistentes</div>
+<div class="dupla">
+<div><h2>Leve a pesquisa para a sua conversa</h2>
+<p>Conecte o servidor MCP ao ChatGPT ou a outro assistente compatível. Você pode consultar os boletins e pedir links para as decisões na própria conversa.</p></div>
+<div class="painel">
+<div class="topo"><strong>Endereço MCP</strong><button id="copiar" type="button"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 5V3H3V13H5"/></svg><span>Copiar</span></button></div>
+<code id="url">https://y2ctrp.easypanel.host/juris-tcu-tcees/mcp</code>
+<small>Streamable HTTP &nbsp; · &nbsp; Sem autenticação &nbsp; · &nbsp; Somente leitura</small>
+</div></div>
+<details id="como"><summary>Como conectar no ChatGPT</summary>
+<ol><li>Em <a href="https://chatgpt.com/plugins">Plugins do ChatGPT</a>, selecione <b>Adicionar</b> e <b>Adicionar servidor MCP personalizado</b>, se a opção estiver disponível na sua conta.</li><li>Use o nome <b>Jurisprudência TCU e TCE-ES</b>. Escolha <b>URL do servidor</b>, cole o endereço acima e marque <b>Sem autenticação</b>.</li><li>Leia o aviso, conclua a conexão e escolha o conector pelo nome em um novo chat. Experimente perguntar “Quais boletins tratam de qualificação técnica? Traga uma referência de cada tribunal e os respectivos links oficiais”.</li></ol>
+</details>
+</section>
+<section id="acervo">
+<div class="rotulo">Fontes e cobertura</div>
+<h2>Sobre o acervo</h2>
+<p>As decisões são selecionadas pelos tribunais para publicação em boletins. O TCU e o TCE-ES também divulgam decisões de outros órgãos. O filtro de tribunal considera quem julgou o caso. O ano se refere ao boletim.</p>
+<div id="series"></div>
+<p class="nota" id="atual"></p>
+<p>Confira o inteiro teor nos documentos oficiais antes de utilizar um entendimento. A ausência de resultados não significa que o tribunal nunca tenha tratado do tema.</p>
+</section></div>
+</main>
+<footer><div class="wrap topo"><span>Projeto independente, sem vínculo com os tribunais.</span>
+<nav aria-label="Fontes"><a href="https://www.tcu.gov.br/">TCU ↗</a><a href="https://www.tcees.tc.br/">TCE-ES ↗</a><a href="https://github.com/thiagoprimovv/juris-tcu-tcees">GitHub ↗</a></nav></div></footer>
+</body>
+</html>
