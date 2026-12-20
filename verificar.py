@@ -25,6 +25,8 @@ async def verificar(url=PUBLICO, especial=False):
             print("Nove ferramentas de leitura")
 
             async def chamar(nome, **argumentos):
+                # Não consumir a rajada de requisições do proxy durante a bateria completa.
+                await asyncio.sleep(2)
                 r = await cliente.call_tool(nome, arguments=argumentos)
                 if r.isError or r.structuredContent is None:
                     raise RuntimeError("Falha na ferramenta " + nome)
